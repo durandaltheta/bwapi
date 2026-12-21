@@ -6,14 +6,17 @@
 #include <cstdlib>
 
 int main() {
+  // setup the hce environment and hold onto the hce::lifecycle pointer
+  auto lf = hce::initialize();
 
   BW::sacrificeThreadForUI([]{
+
     // Honor the idea in the name sacrificeThreadForUI that this thread is
     // going to be heavy. Make our own scheduler and take the (tiny)
     // communication hit from talking to the global scheduler/threadpool.
-    auto lf = hce::scheduler::make();
+    auto slf = hce::scheduler::make();
 
-    auto awt = lf->get_scheduler().schedule([]() -> hce::co<int> {
+    auto awt = slf->get_scheduler().schedule([]() -> hce::co<int> {
       try {
         BW::GameOwner gameOwner;
 
