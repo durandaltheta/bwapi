@@ -435,7 +435,7 @@ struct game_setup_helper_t {
       if (save_replay) *save_replay = bwgame::replay_saver_state();
       bwgame::game_load_functions load_funcs(st);
 
-      (bwgame::data_loading::mpq_file<>(filename))(scenario_chk_data, "staredit/scenario.chk");
+      (bwgame::data_loading::mpq_file<>(filename, __FILE__, __LINE__))(scenario_chk_data, "staredit/scenario.chk");
 
       if (save_replay) {
         save_replay->map_data = scenario_chk_data.data();
@@ -482,6 +482,7 @@ struct game_setup_helper_t {
     vars.is_multi_player = true;
 
     auto& filename = vars.set_map_filename;
+    std::cout << "filename: " << filename << std::endl;
 
     auto& global_st = *st.global;
     auto& game_st = *st.game;
@@ -520,7 +521,7 @@ struct game_setup_helper_t {
     bwgame::game_load_functions load_funcs(st);
 
     if (!is_replay) {
-      (bwgame::data_loading::mpq_file<>(filename))(scenario_chk_data, "staredit/scenario.chk");
+      (bwgame::data_loading::mpq_file<>(filename, __FILE__, __LINE__))(scenario_chk_data, "staredit/scenario.chk");
 
       if (save_replay) {
         save_replay->map_data = scenario_chk_data.data();
@@ -1110,9 +1111,10 @@ void Game::QueueCommand(const void* buf, size_t size)
   if (!impl->vars.is_replay) impl->game_setup_helper.input_action((const uint8_t*)buf, size);
 }
 
-void Game::leaveGame()
+hce::co<void> Game::leaveGame()
 {
   impl->game_setup_helper.leave_game();
+  co_await hce::schedule(impl->bridge->stop());
 }
 
 bool Game::gameClosed() const

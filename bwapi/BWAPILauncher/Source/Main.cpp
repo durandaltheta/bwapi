@@ -12,8 +12,10 @@ int main() {
   BW::sacrificeThreadForUI([]{
 
     // Honor the idea in the name sacrificeThreadForUI that this thread is
-    // going to be heavy. Make our own scheduler and take the (tiny)
-    // communication hit from talking to the global scheduler/threadpool.
+    // going to be heavy and there's lots of hidden blocking operations. Make 
+    // our own scheduler that won't get scheduled on by anything else and take 
+    // the (tiny) communication hit from talking to the global 
+    // scheduler/threadpool.
     auto slf = hce::scheduler::make();
 
     auto awt = slf->get_scheduler().schedule([]() -> hce::co<int> {
@@ -52,7 +54,7 @@ int main() {
           }
           h->update();
           h->onGameEnd();
-          h->bwgame.leaveGame();
+          co_await hce::schedule(h->bwgame.leaveGame());
         } while (!h->bwgame.gameClosed() && h->autoMenuManager.autoMenuRestartGame != "" && h->autoMenuManager.autoMenuRestartGame != "OFF");
         co_return 0;
       } catch (const std::exception& e) {

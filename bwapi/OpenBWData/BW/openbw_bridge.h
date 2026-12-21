@@ -30,7 +30,7 @@ struct openbw_bridge {
 	~openbw_bridge() {
 		// If the module is still running, ask it to stop and let the
 		// awaitable destructor block until it exits.
-		if (running) {
+		if (running.valid()) {
 			auto awt = hce::schedule(stop());
 			(void)awt;
 		}
@@ -71,6 +71,7 @@ struct openbw_bridge {
 		co_await cmd.send(bwgame::cmd_stop{});
 		bwgame::event e;
 		co_await evt.recv(e);
+		co_await std::move(running);
 	}
 };
 
