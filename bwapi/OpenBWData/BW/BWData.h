@@ -37,6 +37,7 @@ struct GameOwner {
 
   Game getGame();
   void setPrintTextCallback(std::function<void(const char*)> func);
+  void startOpenBWModule(const std::string& so_path, const std::string& data_path, const std::string& map_path = {});
 };
 
 struct activeTile {
