@@ -17,8 +17,9 @@ struct openbw_bridge {
 	hce::awt<int> running;
 
 	openbw_bridge() {
-		cmd = hce::chan<bwgame::command>::make();
-		evt = hce::chan<bwgame::event>::make();
+	    // give our channels plenty of buffer
+		cmd = hce::chan<bwgame::command>::make(1024);
+		evt = hce::chan<bwgame::event>::make(1024);
 	}
 
 	void start(const std::string& so_path,

@@ -10,6 +10,8 @@
 #include <type_traits>
 #include <vector>
 
+#include <hce/core.hpp>
+
 namespace bwgame {
   struct unit_t;
   struct bullet_t;
@@ -187,7 +189,7 @@ struct Game {
   bool getScenarioChk(std::vector<char>& data) const;
   bool gameOver() const;
   void printText(const char* str) const;
-  void nextFrame();
+  hce::co<void> nextFrame();
   void setGUI(bool enabled);
   void enableCheats() const;
   void saveReplay(const std::string& filename);

@@ -1491,14 +1491,15 @@ void Game::printText(const char* str) const
   if (impl->print_text_callback) impl->print_text_callback(str);
 }
 
-void Game::nextFrame()
+hce::co<void> Game::nextFrame()
 {
   if (impl->bridge && impl->bridge->running) {
-    auto awt = hce::schedule(impl->bridge->next_frame());
-    (void)awt;
+    co_await hce::schedule(impl->bridge->next_frame());
   } else {
     impl->next_frame();
   }
+
+  co_return;
 }
 
 void Game::setGUI(bool enabled)
