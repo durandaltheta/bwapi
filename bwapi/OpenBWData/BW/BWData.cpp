@@ -1494,11 +1494,12 @@ void Game::printText(const char* str) const
 hce::co<void> Game::nextFrame()
 {
   if (impl->bridge && impl->bridge->running) {
+    // schedule() uses the current scheduler when already inside one,
+    // so this stays on the caller's scheduler (no hop to global).
     co_await hce::schedule(impl->bridge->next_frame());
   } else {
     impl->next_frame();
   }
-
   co_return;
 }
 

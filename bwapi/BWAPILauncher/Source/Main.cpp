@@ -3,18 +3,26 @@
 #include "BW/BWData.h"
 
 #include <cstdio>
+#include <cstdlib>
 
 int main() {
 
   BW::sacrificeThreadForUI([]{
-    // Honor the idea in the name sacrificeThreadForUI that this thread is 
+    // Honor the idea in the name sacrificeThreadForUI that this thread is
     // going to be heavy. Make our own scheduler and take the (tiny)
     // communication hit from talking to the global scheduler/threadpool.
     auto lf = hce::scheduler::make();
 
-    return (int)lf->get_scheduler().schedule([]() -> hce::co<int> {
+    auto awt = lf->get_scheduler().schedule([]() -> hce::co<int> {
       try {
         BW::GameOwner gameOwner;
+
+        // Start the OpenBW module if a path is given.
+        const char* module_path = std::getenv("OPENBW_MODULE_PATH");
+        const char* data_path = std::getenv("OPENBW_MPQ_PATH");
+        if (module_path && *module_path) {
+          gameOwner.startOpenBWModule(module_path, data_path ? data_path : ".", "");
+        }
 
         gameOwner.setPrintTextCallback([](const char* str) {
           std::string s;
@@ -49,6 +57,9 @@ int main() {
         co_return 1;
       }
     }());
+
+    // operator int() waits for the coroutine and returns its result.
+    return (int)awt;
   });
 
   return 0;
