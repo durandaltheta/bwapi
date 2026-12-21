@@ -16,7 +16,33 @@ SET(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
 OPTION(OPENBWAPI_BUILD_STATIC_LIBS "Force build OpenBWAPI libs statically")
 
 if (MSVC)
-  add_definitions(-D_CRT_SECURE_NO_WARNINGS)
+    add_definitions(-D_CRT_SECURE_NO_WARNINGS)
 endif()
 
 add_subdirectory(bwapi)
+
+# HCE (Hermes) dependency
+set(HCE_DIR "" CACHE PATH "Path to hermesconcurrencyengine root (directory containing CMakeLists.txt)")
+
+if(NOT TARGET hce)
+    if(NOT HCE_DIR)
+        if(DEFINED ENV{HCE_DIR})
+            set(HCE_DIR "$ENV{HCE_DIR}")
+        else()
+            # common sibling-layout fallback
+            get_filename_component(_hce_guess "${CMAKE_CURRENT_SOURCE_DIR}/../hermesconcurrencyengine" ABSOLUTE)
+            if(EXISTS "${_hce_guess}/CMakeLists.txt")
+                set(HCE_DIR "${_hce_guess}")
+            endif()
+        endif()
+    endif()
+
+    if(NOT EXISTS "${HCE_DIR}/CMakeLists.txt")
+        message(FATAL_ERROR
+            "HCE not found. Set the HCE_DIR cache variable (or the HCE_DIR environment variable) "
+            "to the root of your hermesconcurrencyengine checkout.")
+    endif()
+
+    # EXCLUDE_FROM_ALL so Hermes tests/examples are not built by default
+    add_subdirectory("${HCE_DIR}" "${CMAKE_BINARY_DIR}/hce_build" EXCLUDE_FROM_ALL)
+endif()
