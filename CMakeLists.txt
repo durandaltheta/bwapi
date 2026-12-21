@@ -19,9 +19,8 @@ if (MSVC)
     add_definitions(-D_CRT_SECURE_NO_WARNINGS)
 endif()
 
-add_subdirectory(bwapi)
-
-# HCE (Hermes) dependency
+# HCE (Hermes) dependency — must be before add_subdirectory(bwapi)
+# so the hce target exists when OpenBWData links against it.
 set(HCE_DIR "" CACHE PATH "Path to hermesconcurrencyengine root (directory containing CMakeLists.txt)")
 
 if(NOT TARGET hce)
@@ -29,7 +28,6 @@ if(NOT TARGET hce)
         if(DEFINED ENV{HCE_DIR})
             set(HCE_DIR "$ENV{HCE_DIR}")
         else()
-            # common sibling-layout fallback
             get_filename_component(_hce_guess "${CMAKE_CURRENT_SOURCE_DIR}/../hermesconcurrencyengine" ABSOLUTE)
             if(EXISTS "${_hce_guess}/CMakeLists.txt")
                 set(HCE_DIR "${_hce_guess}")
@@ -43,8 +41,14 @@ if(NOT TARGET hce)
             "to the root of your hermesconcurrencyengine checkout.")
     endif()
 
-    # EXCLUDE_FROM_ALL so Hermes tests/examples are not built by default
     # HCETHREADPOOLSCHEDULERCOUNT=0 → match CPU core count
     set(HCETHREADPOOLSCHEDULERCOUNT 0 CACHE STRING "HCE threadpool scheduler count (0 = auto/cores)" FORCE)
     add_subdirectory("${HCE_DIR}" "${CMAKE_BINARY_DIR}/hce_build" EXCLUDE_FROM_ALL)
 endif()
+
+# Make HCE headers visible to every target that includes bwgame.h
+if(HCE_DIR)
+  include_directories("${HCE_DIR}/inc" "${HCE_DIR}/loguru")
+endif()
+
+add_subdirectory(bwapi)
