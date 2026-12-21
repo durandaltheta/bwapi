@@ -45,6 +45,11 @@ endif()
 find_package(Threads REQUIRED)
 target_link_libraries(OpenBWData Threads::Threads)
 
+# HCE headers (bwgame.h includes <hce/core.hpp>) and the library itself.
+if(TARGET hce)
+  target_link_libraries(OpenBWData hce)
+endif()
+
 if (WIN32)
   target_link_libraries(OpenBWData "ws2_32;mswsock")
 endif()

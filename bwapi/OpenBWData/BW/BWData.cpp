@@ -1,4 +1,5 @@
 #include "BWData.h"
+#include "openbw_bridge.h"
 
 #include "bwgame.h"
 #include "actions.h"
@@ -778,6 +779,7 @@ struct openbwapi_functions: F {
 };
 
 struct openbwapi_impl {
+  bw::openbw_bridge* bridge = nullptr;
   game_vars& vars;
   bwgame::state& st;
   openbwapi_functions<bwgame::state_functions> funcs;
@@ -943,9 +945,15 @@ struct GameOwner_impl {
   const bwgame::game_state& game_st;
   game_vars vars;
   openbwapi_impl impl;
+  bw::openbw_bridge bridge;
 
-  GameOwner_impl() : st(fst.st), action_st(fst.action_st), game_st(fst.game_st), impl(vars, fst.st, fst.action_st, fst.replay_st, fst.sync_st) {}
+  GameOwner_impl() : st(fst.st), action_st(fst.action_st), game_st(fst.game_st), impl(vars, fst.st, fst.action_st, fst.replay_st, fst.sync_st) {
+    impl.bridge = &bridge;
+  }
 
+  void start_module(const std::string& so_path, const std::string& data_path, const std::string& map_path = {}) {
+    bridge.start(so_path, data_path, map_path);
+  }
 };
 
 
@@ -981,6 +989,11 @@ Game GameOwner::getGame()
 void GameOwner::setPrintTextCallback(std::function<void (const char*)> func)
 {
   impl->impl.print_text_callback = func;
+}
+
+void GameOwner::startOpenBWModule(const std::string& so_path, const std::string& data_path, const std::string& map_path)
+{
+  impl->start_module(so_path, data_path, map_path);
 }
 
 struct snapshot_impl {
@@ -1478,9 +1491,16 @@ void Game::printText(const char* str) const
   if (impl->print_text_callback) impl->print_text_callback(str);
 }
 
-void Game::nextFrame()
+hce::co<void> Game::nextFrame()
 {
-  impl->next_frame();
+  if (impl->bridge && impl->bridge->running) {
+    // schedule() uses the current scheduler when already inside one,
+    // so this stays on the caller's scheduler (no hop to global).
+    co_await hce::schedule(impl->bridge->next_frame());
+  } else {
+    impl->next_frame();
+  }
+  co_return;
 }
 
 void Game::setGUI(bool enabled)

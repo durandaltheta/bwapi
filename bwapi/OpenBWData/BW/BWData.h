@@ -10,6 +10,8 @@
 #include <type_traits>
 #include <vector>
 
+#include <hce/core.hpp>
+
 namespace bwgame {
   struct unit_t;
   struct bullet_t;
@@ -37,6 +39,7 @@ struct GameOwner {
 
   Game getGame();
   void setPrintTextCallback(std::function<void(const char*)> func);
+  void startOpenBWModule(const std::string& so_path, const std::string& data_path, const std::string& map_path = {});
 };
 
 struct activeTile {
@@ -186,7 +189,7 @@ struct Game {
   bool getScenarioChk(std::vector<char>& data) const;
   bool gameOver() const;
   void printText(const char* str) const;
-  void nextFrame();
+  hce::co<void> nextFrame();
   void setGUI(bool enabled);
   void enableCheats() const;
   void saveReplay(const std::string& filename);
