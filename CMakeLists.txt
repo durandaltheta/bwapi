@@ -4,7 +4,7 @@ project(BWAPI)
 set(CMAKE_DISABLE_SOURCE_CHANGES ON)
 set(CMAKE_DISABLE_IN_SOURCE_BUILD ON)
 
-set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
@@ -44,5 +44,7 @@ if(NOT TARGET hce)
     endif()
 
     # EXCLUDE_FROM_ALL so Hermes tests/examples are not built by default
+    # HCETHREADPOOLSCHEDULERCOUNT=0 → match CPU core count
+    set(HCETHREADPOOLSCHEDULERCOUNT 0 CACHE STRING "HCE threadpool scheduler count (0 = auto/cores)" FORCE)
     add_subdirectory("${HCE_DIR}" "${CMAKE_BINARY_DIR}/hce_build" EXCLUDE_FROM_ALL)
 endif()
